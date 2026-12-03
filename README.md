@@ -5,7 +5,7 @@ Das Backend ist eine REST-API mit Django REST Framework und PostgreSQL, das Fron
 Next.js-Anwendung in TypeScript. Entstanden ist das Projekt am Beispiel eines Kartenspielvereins,
 daher der Arbeitstitel *cardclub*.
 
-> **Stand November 2026: in Entwicklung.** Datenmodell, API und das datengetriebene Anmeldeformular
+> **Stand Dezember 2026: in Entwicklung.** Datenmodell, API und das datengetriebene Anmeldeformular
 > stehen. Zugriffsschutz, das Absenden des Formulars und automatisierte Tests sind die nächsten
 > Arbeitspakete, siehe [Stand und Arbeitspakete](#stand-und-arbeitspakete). Die Anwendung ist für
 > die lokale Entwicklung gedacht, nicht für den öffentlichen Betrieb.
@@ -85,8 +85,28 @@ mediafiles/                   hochgeladene Dateien zur Laufzeit (nicht im Reposi
 
 ## Lokal starten
 
-Entwickelt unter Windows 11 mit Python 3.13, Node.js 22, pnpm 10 und PostgreSQL. Die Befehle gehen
-vom Projektstamm aus.
+Entwickelt unter Windows 11. Die Befehle gehen vom Projektstamm aus.
+
+### Voraussetzungen
+
+Diese Programme müssen vorher installiert sein:
+
+| Programm   | Getestet mit | Bezugsquelle                                           |
+|------------|--------------|--------------------------------------------------------|
+| Python     | 3.13         | [python.org](https://www.python.org/downloads/)        |
+| Node.js    | 22 LTS       | [nodejs.org](https://nodejs.org/)                      |
+| pnpm       | 10           | über npm, das mit Node.js mitkommt (siehe unten)       |
+| PostgreSQL | 14 oder neuer (Mindestversion für Django 5.2) | [postgresql.org](https://www.postgresql.org/download/) |
+
+Das Frontend nutzt pnpm, nicht npm. pnpm wird einmalig nach Node.js installiert:
+
+```powershell
+npm install -g pnpm@10
+pnpm --version                         # prüft, ob pnpm gefunden wird
+```
+
+Pakete für das Frontend werden danach nur noch mit pnpm hinzugefügt (`pnpm add <paket>`), damit
+neben `pnpm-lock.yaml` keine zweite Lock-Datei von npm entsteht.
 
 ### 1. Backend
 
@@ -95,6 +115,13 @@ python -m venv .venv
 .venv\Scripts\activate                 # Linux/macOS: source .venv/bin/activate
 pip install -r backend/requirements.txt
 copy backend\.env.example backend\.env # Linux/macOS: cp backend/.env.example backend/.env
+```
+
+Bricht `activate` in PowerShell mit dem Hinweis ab, dass die Ausführung von Skripts deaktiviert ist,
+erlaubt dieser Befehl lokale Skripts für den eigenen Benutzer:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
 In `backend/.env` die Werte eintragen. Die Befehle zum Erzeugen von `SECRET_KEY` und `FERNET_KEY`
@@ -122,6 +149,10 @@ cd frontend
 pnpm install
 pnpm dev                               # http://localhost:3000
 ```
+
+`pnpm install` meldet unter Umständen „Ignored build scripts“ für Pakete wie `sharp` oder `esbuild`.
+pnpm 10 führt Build-Skripte von Paketen nur nach ausdrücklicher Freigabe aus; die Meldung ist
+erwartet, die Anwendung startet trotzdem.
 
 Die Adresse der API lässt sich über `NEXT_PUBLIC_API_URL` in `frontend/.env.local` ändern; ohne
 Angabe gilt `http://localhost:8000/api`.
